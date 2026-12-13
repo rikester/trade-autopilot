@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How Did We Do? — Quick Feedback</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container" style="max-width:620px;padding-top:48px;">
+    <div class="card" style="text-align:center;">
+      <span class="eyebrow" id="bizBadge">TradeAutopilot</span>
+      <h1 style="font-size:1.75rem;margin-bottom:8px;">How was your service?</h1>
+      <p class="lead" id="jobDesc" style="font-size:0.95rem;">Tap a star rating below — it takes 10 seconds.</p>
+
+      <div id="starsRow" style="display:flex;justify-content:center;gap:10px;margin:22px 0;">
+        <button type="button" class="btn btn-sec star-btn" data-star="1">1 ★</button>
+        <button type="button" class="btn btn-sec star-btn" data-star="2">2 ★</button>
+        <button type="button" class="btn btn-sec star-btn" data-star="3">3 ★</button>
+        <button type="button" class="btn btn-sec star-btn" data-star="4">4 ★</button>
+        <button type="button" class="btn btn-sec star-btn" data-star="5">5 ★</button>
+      </div>
+
+      <div id="lowRatingBox" style="display:none;text-align:left;margin-top:16px;">
+        <label for="feedbackInput">We want to make this right. What could we have done better?</label>
+        <textarea id="feedbackInput" rows="3" placeholder="Send private feedback directly to the owner..."></textarea>
+        <button type="button" class="btn" id="sendFeedbackBtn" style="margin-top:10px;">Send Private Feedback</button>
+      </div>
+
+      <div id="resultBox" class="lead-pill" style="display:none;margin-top:18px;text-align:left;"></div>
+
+      <div style="margin-top:22px;font-size:0.84rem;">
+        <a href="/">← Back to Offer Page</a> · <a href="/dashboard">Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const reviewId = params.get('id') || '';
+    let selectedStar = 0;
+
+    fetch('/api/reviews/item?id=' + encodeURIComponent(reviewId))
+      .then((r) => r.json())
+      .then((item) => {
+        if (item.businessName) document.getElementById('bizBadge').textContent = item.businessName;
+        if (item.jobSummary) document.getElementById('jobDesc').textContent = 'Service: ' + item.jobSummary;
+      })
+      .catch(() => {});
+
+    async function submitRating(rating, feedback = '') {
+      const res = await fetch('/api/reviews/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: reviewId, rating, feedback }),
+      });
+      const data = await res.json();
+      const box = document.getElementById('resultBox');
+      box.style.display = 'block';
+      if (data.redirectUrl) {
+        box.innerHTML = 'Thank you for the <strong>' + rating + '★</strong> rating! <a href="' + data.redirectUrl + '" target="_blank" rel="noopener">Click here to post it on Google →</a>';
+      } else {
+        box.textContent = 'Thank you — your private feedback was sent straight to the owner so we can fix it.';
+      }
+    }
+
+    document.querySelectorAll('.star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedStar = Number(btn.dataset.star);
+        if (selectedStar >= 4) {
+          document.getElementById('lowRatingBox').style.display = 'none';
+          submitRating(selectedStar);
+        } else {
+          document.getElementById('resultBox').style.display = 'none';
+          document.getElementById('lowRatingBox').style.display = 'block';
+        }
+      });
+    });
+
+    document.getElementById('sendFeedbackBtn').addEventListener('click', () => {
+      submitRating(selectedStar || 2, document.getElementById('feedbackInput').value);
+    });
+  </script>
+</body>
+</html>

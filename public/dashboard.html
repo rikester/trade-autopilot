@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TradeAutopilot — Live Operations Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <div class="brand">
+        <span>TradeAutopilot</span>
+        <span class="badge">Live Ops Dashboard</span>
+      </div>
+      <div class="nav-links">
+        <a href="/">← Offer &amp; Simulator</a>
+        <a href="/review">Review Gate Demo</a>
+        <button type="button" class="btn btn-sec" id="refreshBtn">Refresh</button>
+      </div>
+    </nav>
+
+    <section class="section">
+      <div class="grid-3" id="statsRow">
+        <div class="card"><div class="section-sub" style="margin:0;">Missed Calls Handled</div><div class="roi-number" id="statMissed">0</div></div>
+        <div class="card"><div class="section-sub" style="margin:0;">Qualified Leads</div><div class="roi-number" id="statQualified">0</div></div>
+        <div class="card"><div class="section-sub" style="margin:0;">Google-Routed Reviews / Prospects</div><div class="roi-number" id="statReviews">0 / 0</div></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:10px;">
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <h2 style="margin:0;">Post-Job Google Review Booster</h2>
+          <button type="button" class="btn btn-green" id="createReviewBtn">+ Create Test Review Link</button>
+        </div>
+        <div id="reviewLinkBanner" style="display:none;margin-bottom:14px;" class="lead-pill"></div>
+        <div id="reviewsList" style="color:var(--muted);font-size:0.9rem;">No review requests yet.</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin-top:0;">Missed-Call SMS Threads</h2>
+          <div id="conversationsList" style="color:var(--muted);font-size:0.9rem;">No conversations yet.</div>
+        </div>
+        <div class="card">
+          <h2 style="margin-top:0;">Inbound Setup / Demo Requests</h2>
+          <div id="leadsList" style="color:var(--muted);font-size:0.9rem;">No inbound requests yet.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="/dashboard.js"></script>
+</body>
+</html>

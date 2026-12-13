@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TradeAutopilot — Faceless Outreach Console</title>
+  <style>
+    :root { --bg:#0b1120; --surface:#111827; --s2:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:24px 18px 60px; line-height:1.5; }
+    .wrap { max-width:1100px; margin:0 auto; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+    input, textarea, select { width:100%; background:var(--s2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-family:inherit; font-size:0.88rem; }
+    .btn { background:var(--accent); color:#041221; font-weight:700; border:none; border-radius:8px; padding:8px 13px; cursor:pointer; font-size:0.84rem; text-decoration:none; display:inline-block; }
+    .btn-sec { background:var(--s2); color:var(--text); border:1px solid var(--border); }
+    .btn-green { background:var(--green); color:#052e16; }
+    table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+    th, td { padding:10px 8px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
+    th { color:var(--muted); font-size:0.75rem; text-transform:uppercase; }
+    .progress-bar { height:10px; background:var(--s2); border-radius:999px; overflow:hidden; margin-top:8px; }
+    .progress-fill { height:100%; background:var(--green); width:0%; transition:width 0.2s; }
+    .toast { position:fixed; bottom:20px; right:20px; background:var(--green); color:#052e16; font-weight:800; padding:10px 16px; border-radius:8px; display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="margin:0 0 6px;">TradeAutopilot — 100% Faceless Outreach Console</h1>
+    <p style="color:var(--muted);margin:0 0 20px;">Zero calls, zero camera. Add Google Maps prospects, copy personalized pitches in 1 click, and track toward the 400-message test threshold.</p>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <strong>400-Message Validation Tracker:</strong> <span id="sentCount">0</span> / 400 sent
+        </div>
+        <div style="min-width:280px;">
+          <label style="font-size:0.78rem;color:var(--muted);">Your Live Simulator URL</label>
+          <input id="simUrl" value="https://trade-autopilot.onrender.com" />
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:1.1rem;">Add Prospect</h2>
+      <form id="addForm" class="grid">
+        <input id="pName" placeholder="Business Name *" required />
+        <input id="pTrade" placeholder="Trade (e.g. pressure washing)" required />
+        <input id="pCity" placeholder="City (e.g. Austin TX)" required />
+        <input id="pEmail" placeholder="Email (optional if web form)" />
+        <input id="pWebsite" placeholder="Website URL" />
+        <input id="pQuote" placeholder="Missed-call review quote (optional)" />
+        <button type="submit" class="btn btn-green">+ Add Prospect</button>
+      </form>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <h2 style="margin:0 0 12px;font-size:1.1rem;">Prospect Queue</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Business</th>
+            <th>Trade / City</th>
+            <th>Contact</th>
+            <th>Status</th>
+            <th>1-Click Faceless Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <div id="toast" class="toast">Copied!</div>
+
+  <script>
+    const STORAGE_KEY = 'trade_autopilot_outreach_v1';
+    const simUrlInput = document.getElementById('simUrl');
+    const savedSim = localStorage.getItem('trade_autopilot_sim_url');
+    if (savedSim) simUrlInput.value = savedSim;
+    simUrlInput.addEventListener('input', () => localStorage.setItem('trade_autopilot_sim_url', simUrlInput.value));
+
+    function loadProspects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return [
+        {
+          id: 'ex1',
+          name: 'Summit Pressure Washing',
+          trade: 'pressure washing',
+          city: 'Austin TX',
+          email: 'info@summitwash.example',
+          website: 'https://summitwash.example',
+          quote: 'Called twice and left a voicemail, never heard back',
+          status: 'new',
+        }
+      ];
+    }
+
+    let prospects = loadProspects();
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(prospects)); render(); }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => (t.style.display = 'none'), 1600);
+    }
+
+    function buildEmail(p) {
+      const url = simUrlInput.value.trim() || 'https://trade-autopilot.onrender.com';
+      const subject = `Quick question about ${p.name}'s missed calls`;
+      const hook = p.quote
+        ? `I noticed a Google review mentioning it's tough to reach you by phone when you're on a job ("${p.quote}").`
+        : `Most ${p.trade} crews in ${p.city} lose 3-5 jobs a week simply because callers hit voicemail while the crew is on site.`;
+      const body = `Hi ${p.name} team,\n\n${hook}\n\nWe built TradeAutopilot so every missed call automatically gets a polite text back in 3 seconds, asks what job they need + their ZIP code, and sends you a ready-to-book lead—zero phone tag.\n\nTest the live 15-second simulator here (no signup needed):\n${url}\n\nSelf-serve plans start at $49/mo, or we can set everything up for you in 48 hours via a quick online form.\n\nBest,\nTradeAutopilot Team`;
+      return { subject, body };
+    }
+
+    function buildFormPitch(p) {
+      const url = simUrlInput.value.trim() || 'https://trade-autopilot.onrender.com';
+      return `Hi ${p.name} team — noticed you're busy with ${p.trade} jobs in ${p.city}. If you ever miss calls while on site, we built an automated 3-second missed-call text-back + 5-star Google review router ($49/mo self-serve, zero setup calls). You can test the live interactive demo in 15 seconds here: ${url}`;
+    }
+
+    function render() {
+      const sent = prospects.filter((p) => p.status !== 'new').length;
+      document.getElementById('sentCount').textContent = String(sent);
+      document.getElementById('progressFill').style.width = `${Math.min(100, (sent / 400) * 100)}%`;
+
+      const tbody = document.getElementById('rows');
+      tbody.innerHTML = prospects.map((p, idx) => {
+        const { subject, body } = buildEmail(p);
+        const mailto = p.email ? `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : '';
+        return `
+          <tr>
+            <td><strong>${p.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${p.quote || ''}</div></td>
+            <td>${p.trade}<div style="font-size:0.76rem;color:var(--muted);">${p.city}</div></td>
+            <td>${p.email || '<span style="color:var(--muted);">No email (use form)</span>'}</td>
+            <td>
+              <select onchange="updateStatus(${idx}, this.value)">
+                <option value="new" ${p.status==='new'?'selected':''}>new</option>
+                <option value="sent" ${p.status==='sent'?'selected':''}>sent</option>
+                <option value="followup" ${p.status==='followup'?'selected':''}>followup</option>
+                <option value="replied" ${p.status==='replied'?'selected':''}>replied</option>
+                <option value="won" ${p.status==='won'?'selected':''}>won</option>
+              </select>
+            </td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn" onclick="copyEmail(${idx})">Copy Email</button>
+              <button class="btn btn-sec" onclick="copyForm(${idx})">Copy Form Pitch</button>
+              ${mailto ? `<a class="btn btn-green" href="${mailto}" onclick="markSent(${idx})">Open Email</a>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.updateStatus = (idx, val) => { prospects[idx].status = val; save(); };
+    window.markSent = (idx) => { if (prospects[idx].status === 'new') { prospects[idx].status = 'sent'; save(); } };
+    window.copyEmail = (idx) => {
+      const { subject, body } = buildEmail(prospects[idx]);
+      navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`);
+      window.markSent(idx);
+      toast('Email copied & marked sent!');
+    };
+    window.copyForm = (idx) => {
+      navigator.clipboard.writeText(buildFormPitch(prospects[idx]));
+      window.markSent(idx);
+      toast('Contact-form pitch copied & marked sent!');
+    };
+
+    document.getElementById('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      prospects.unshift({
+        id: 'p_' + Date.now(),
+        name: document.getElementById('pName').value.trim(),
+        trade: document.getElementById('pTrade').value.trim(),
+        city: document.getElementById('pCity').value.trim(),
+        email: document.getElementById('pEmail').value.trim(),
+        website: document.getElementById('pWebsite').value.trim(),
+        quote: document.getElementById('pQuote').value.trim(),
+        status: 'new',
+      });
+      e.target.reset();
+      save();
+    });
+
+    render();
+  </script>
+</body>
+</html>

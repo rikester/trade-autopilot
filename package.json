@@ -1,0 +1,24 @@
+{
+  "name": "trade-autopilot",
+  "version": "1.0.0",
+  "description": "AI Missed-Call Text-Back, Google Review Booster & Invoice Chaser for Home-Service Businesses. Zero external dependencies.",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "home-services",
+    "missed-call-text-back",
+    "twilio",
+    "google-reviews",
+    "saas",
+    "automation"
+  ],
+  "license": "MIT"
+}
