@@ -115,7 +115,7 @@ test('twilio voice and sms webhooks return valid TwiML XML', async () => {
   }
 });
 
-test('review gating routes 5-star to Google and 2-star to private feedback', async () => {
+test('every rating gets the same Google review link', async () => {
   const ctx = await startTestServer();
   try {
     const req1 = await fetch(`${ctx.baseUrl}/api/reviews/request`, {
@@ -129,7 +129,7 @@ test('review gating routes 5-star to Google and 2-star to private feedback', asy
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: req1.reviewRequest.id, rating: 5 }),
     }).then((r) => r.json());
-    assert.equal(sub5.review.routedTo, 'google');
+    assert.ok(sub5.redirectUrl);
     assert.equal(sub5.redirectUrl, 'https://example.com/google-review');
 
     const req2 = await fetch(`${ctx.baseUrl}/api/reviews/request`, {
@@ -143,8 +143,7 @@ test('review gating routes 5-star to Google and 2-star to private feedback', asy
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: req2.reviewRequest.id, rating: 2, feedback: 'Missed a spot' }),
     }).then((r) => r.json());
-    assert.equal(sub2.review.routedTo, 'private_feedback');
-    assert.equal(sub2.redirectUrl, null);
+    assert.equal(sub2.redirectUrl, sub5.redirectUrl);
   } finally {
     await ctx.close();
   }

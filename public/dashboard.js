@@ -13,7 +13,7 @@ async function loadDashboard() {
 
   document.getElementById('statMissed').textContent = String(c.missedCalls || 0);
   document.getElementById('statQualified').textContent = String(c.qualifiedLeads || 0);
-  document.getElementById('statReviews').textContent = `${c.googleRoutedReviews || 0} / ${c.inboundProspects || 0}`;
+  document.getElementById('statReviews').textContent = `${c.reviewRequests || 0} / ${c.inboundProspects || 0}`;
 
   const convEl = document.getElementById('conversationsList');
   if (!data.conversations?.length) {
@@ -46,7 +46,7 @@ async function loadDashboard() {
         <div style="border-bottom:1px solid var(--border);padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div>
             <strong style="color:var(--text);">${esc(r.customerName)}</strong> · ${esc(r.jobSummary)}
-            ${r.rating ? `· Rated <strong>${r.rating}★</strong> (${esc(r.routedTo)})` : '· Pending'}
+            ${r.completedAt ? (r.rating ? `· Rated <strong>${r.rating}★</strong>` : '· Note received') : '· Pending'}
             ${r.feedback ? `<div style="font-size:0.8rem;">Feedback: "${esc(r.feedback)}"</div>` : ''}
           </div>
           <a href="/review?id=${encodeURIComponent(r.id)}" class="btn btn-sec" style="padding:5px 10px;font-size:0.78rem;">Open Link</a>

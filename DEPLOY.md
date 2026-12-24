@@ -14,7 +14,7 @@ node server.js
 Open:
 - Offer Page & Live Missed-Call Simulator: `http://localhost:3000/`
 - Owner/Agency Dashboard: `http://localhost:3000/dashboard`
-- Smart Review Gate Demo: `http://localhost:3000/review`
+- Review Link Demo: `http://localhost:3000/review`
 
 Run automated verification tests:
 ```bash
