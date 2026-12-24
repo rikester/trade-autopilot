@@ -1,7 +1,7 @@
 {
   "name": "trade-autopilot",
   "version": "1.0.0",
-  "description": "AI Missed-Call Text-Back, Google Review Booster & Invoice Chaser for Home-Service Businesses. Zero external dependencies.",
+  "description": "Missed-Call Text-Back and Google Review Links for Home-Service Businesses. Zero external dependencies.",
   "type": "module",
   "main": "server.js",
   "engines": {

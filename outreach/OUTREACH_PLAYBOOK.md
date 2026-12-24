@@ -1,6 +1,14 @@
 # TradeAutopilot — 100% Faceless Outreach & Marketplace Playbook
 
-**Rule:** Zero phone calls. Zero on-camera Looms. Brand-name emails, website contact forms, SMS follow-ups, and app marketplaces only.
+**Rule:** Zero phone calls. Zero on-camera Looms. Emails, website contact forms, and app marketplaces only. No SMS to prospects.
+
+## Before Every Send (required)
+- The message says it is an advertisement, shows a physical postal address, and says how to opt out.
+- The subject says what the message is. No "Re:" unless you are answering a reply.
+- Every claim is something you can prove.
+- The business is not on your do-not-contact list.
+- Honor an opt-out within 10 business days, and never contact that business again.
+- Rules differ by place. Check them for each new area, and ask a lawyer if unsure.
 
 ---
 
@@ -29,8 +37,8 @@ Open `outreach-console.html` in your browser:
 4. Log each send in `outreach-console.html` (tracks progress toward the **400-message test threshold**).
 
 ### 3. Follow Up (10 mins)
-- **Day 3:** Short 2-line email bump or SMS follow-up.
-- **Day 7:** Final 1-line break-up with the self-serve `$49/mo` link.
+- **Day 3:** Short 2-line email bump (same ad line, address, and opt-out).
+- **Day 7:** Final short note (same ad line, address, and opt-out).
 
 ---
 
@@ -42,6 +50,6 @@ Open `outreach-console.html` in your browser:
 
 ## Parallel Faceless Distribution: App Marketplaces (Compounding Traffic)
 Once the first 2–5 direct/self-serve users validate the flow, submit **TradeAutopilot** to the marketplaces where trade owners already browse with credit cards:
-1. **Jobber App Marketplace** (`developer.getjobber.com`) — Trigger instant missed-call SMS + review gate on Jobber job completion webhooks.
+1. **Jobber App Marketplace** (`developer.getjobber.com`) — Trigger instant missed-call SMS + review link on Jobber job completion webhooks.
 2. **Housecall Pro App Marketplace** — Same webhook integration for missed calls & post-job reviews.
 3. **GoHighLevel Marketplace** — Package as a `$49–$99/mo` white-label snapshot/app for trade agencies.

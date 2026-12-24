@@ -11,7 +11,9 @@
     <div class="card" style="text-align:center;">
       <span class="eyebrow" id="bizBadge">TradeAutopilot</span>
       <h1 style="font-size:1.75rem;margin-bottom:8px;">How was your service?</h1>
-      <p class="lead" id="jobDesc" style="font-size:0.95rem;">Tap a star rating below — it takes 10 seconds.</p>
+      <p class="lead" id="jobDesc" style="font-size:0.95rem;">Leave a Google review, send the owner a private note, or both.</p>
+
+      <p style="margin:18px 0 0;"><a id="googleLink" class="btn btn-green" target="_blank" rel="noopener">Leave a Google review →</a></p>
 
       <div id="starsRow" style="display:flex;justify-content:center;gap:10px;margin:22px 0;">
         <button type="button" class="btn btn-sec star-btn" data-star="1">1 ★</button>
@@ -21,10 +23,10 @@
         <button type="button" class="btn btn-sec star-btn" data-star="5">5 ★</button>
       </div>
 
-      <div id="lowRatingBox" style="display:none;text-align:left;margin-top:16px;">
-        <label for="feedbackInput">We want to make this right. What could we have done better?</label>
-        <textarea id="feedbackInput" rows="3" placeholder="Send private feedback directly to the owner..."></textarea>
-        <button type="button" class="btn" id="sendFeedbackBtn" style="margin-top:10px;">Send Private Feedback</button>
+      <div style="text-align:left;margin-top:16px;">
+        <label for="feedbackInput">Private note to the owner (optional)</label>
+        <textarea id="feedbackInput" rows="3" placeholder="What went well, or what could be better?"></textarea>
+        <button type="button" class="btn" id="sendFeedbackBtn" style="margin-top:10px;">Send Private Note</button>
       </div>
 
       <div id="resultBox" class="lead-pill" style="display:none;margin-top:18px;text-align:left;"></div>
@@ -44,6 +46,7 @@
       .then((r) => r.json())
       .then((item) => {
         if (item.businessName) document.getElementById('bizBadge').textContent = item.businessName;
+        if (/^https:\/\//.test(item.googleReviewUrl || '')) document.getElementById('googleLink').href = item.googleReviewUrl;
         if (item.jobSummary) document.getElementById('jobDesc').textContent = 'Service: ' + item.jobSummary;
       })
       .catch(() => {});
@@ -54,31 +57,23 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: reviewId, rating, feedback }),
       });
-      const data = await res.json();
       const box = document.getElementById('resultBox');
       box.style.display = 'block';
-      if (data.redirectUrl) {
-        box.innerHTML = 'Thank you for the <strong>' + rating + '★</strong> rating! <a href="' + data.redirectUrl + '" target="_blank" rel="noopener">Click here to post it on Google →</a>';
-      } else {
-        box.textContent = 'Thank you — your private feedback was sent straight to the owner so we can fix it.';
-      }
+      box.textContent = res.ok ? 'Thank you. Your note was saved for the owner.' : 'Could not save your note.';
     }
 
     document.querySelectorAll('.star-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedStar = Number(btn.dataset.star);
-        if (selectedStar >= 4) {
-          document.getElementById('lowRatingBox').style.display = 'none';
-          submitRating(selectedStar);
-        } else {
-          document.getElementById('resultBox').style.display = 'none';
-          document.getElementById('lowRatingBox').style.display = 'block';
-        }
+        document.querySelectorAll('.star-btn').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+          b.classList.toggle('btn-sec', b !== btn);
+        });
       });
     });
 
     document.getElementById('sendFeedbackBtn').addEventListener('click', () => {
-      submitRating(selectedStar || 2, document.getElementById('feedbackInput').value);
+      submitRating(selectedStar, document.getElementById('feedbackInput').value);
     });
   </script>
 </body>

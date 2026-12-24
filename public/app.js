@@ -19,7 +19,7 @@ function appendBubble(sender, text) {
 
 function renderConversation(conv) {
   chatBox.innerHTML = '';
-  appendBubble('system', `Missed call logged (${conv.trade}) — instant SMS sent in <3s`);
+  appendBubble('system', `Missed call logged (${conv.trade}) — text-back preview`);
   for (const msg of conv.messages || []) {
     appendBubble(msg.sender === 'customer' ? 'customer' : 'assistant', msg.text);
   }
@@ -89,25 +89,6 @@ document.querySelectorAll('.chip').forEach((btn) => {
     sendSimReply(btn.dataset.msg || '');
   });
 });
-
-// ROI Calculator
-const callsSlider = document.getElementById('callsSlider');
-const jobSlider = document.getElementById('jobSlider');
-const callsVal = document.getElementById('callsVal');
-const jobVal = document.getElementById('jobVal');
-const roiMonthly = document.getElementById('roiMonthly');
-
-function updateRoi() {
-  const calls = Number(callsSlider.value);
-  const job = Number(jobSlider.value);
-  callsVal.textContent = String(calls);
-  jobVal.textContent = `$${job.toLocaleString()}`;
-  const monthly = Math.round(calls * 4 * job * 0.4);
-  roiMonthly.textContent = `$${monthly.toLocaleString()}/mo`;
-}
-callsSlider.addEventListener('input', updateRoi);
-jobSlider.addEventListener('input', updateRoi);
-updateRoi();
 
 // Pricing Tabs
 const selfserveGrid = document.getElementById('selfserveGrid');
@@ -186,7 +167,7 @@ document.getElementById('leadForm').addEventListener('submit', async (e) => {
   });
   const data = await res.json();
   if (data.ok) {
-    statusEl.textContent = 'Received! Check your inbox shortly for your setup & test link.';
+    statusEl.textContent = "Received! We'll follow up by email.";
     e.target.reset();
   } else {
     statusEl.textContent = data.error || 'Could not submit.';

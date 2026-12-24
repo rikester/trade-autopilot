@@ -54,6 +54,16 @@
       </form>
     </div>
 
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:1.1rem;">Your Sender Details (required)</h2>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--muted);">Every message carries these. Sending stays blocked until all three are filled. The address can be a street address, a USPS PO box, or a registered private mailbox.</p>
+      <div class="grid">
+        <input id="sName" placeholder="Your name *" />
+        <input id="sBusiness" placeholder="Business name *" />
+        <input id="sAddress" placeholder="Physical postal address *" />
+      </div>
+    </div>
+
     <div class="card" style="overflow-x:auto;">
       <h2 style="margin:0 0 12px;font-size:1.1rem;">Prospect Queue</h2>
       <table>
@@ -101,6 +111,28 @@
     let prospects = loadProspects();
     function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(prospects)); render(); }
 
+    const senderInputs = { name: 'sName', business: 'sBusiness', address: 'sAddress' };
+    for (const id of Object.values(senderInputs)) {
+      const el = document.getElementById(id);
+      el.value = localStorage.getItem('trade_autopilot_' + id) || '';
+      el.addEventListener('input', () => { localStorage.setItem('trade_autopilot_' + id, el.value); render(); });
+    }
+    function sender() {
+      return Object.fromEntries(Object.entries(senderInputs).map(([k, id]) => [k, document.getElementById(id).value.trim()]));
+    }
+    function senderReady() {
+      return Object.values(sender()).every((v) => v && !v.includes('['));
+    }
+    function footer() {
+      const s = sender();
+      return `${s.name}\n${s.business}\n${s.address}\n\nTo stop getting messages from us, reply "unsubscribe".`;
+    }
+    function blocked(p) {
+      if (p.status === 'opted out') { toast('Opted out. Do not contact.'); return true; }
+      if (!senderReady()) { toast('Fill in your sender details first.'); return true; }
+      return false;
+    }
+
     function toast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -110,17 +142,16 @@
 
     function buildEmail(p) {
       const url = simUrlInput.value.trim() || 'https://trade-autopilot.onrender.com';
-      const subject = `Quick question about ${p.name}'s missed calls`;
-      const hook = p.quote
-        ? `I noticed a Google review mentioning it's tough to reach you by phone when you're on a job ("${p.quote}").`
-        : `Most ${p.trade} crews in ${p.city} lose 3-5 jobs a week simply because callers hit voicemail while the crew is on site.`;
-      const body = `Hi ${p.name} team,\n\n${hook}\n\nWe built TradeAutopilot so every missed call automatically gets a polite text back in 3 seconds, asks what job they need + their ZIP code, and sends you a ready-to-book lead—zero phone tag.\n\nTest the live 15-second simulator here (no signup needed):\n${url}\n\nSelf-serve plans start at $49/mo, or we can set everything up for you in 48 hours via a quick online form.\n\nBest,\nTradeAutopilot Team`;
+      const s = sender();
+      const subject = `Ad: TradeAutopilot missed-call text-back for ${p.name}`;
+      const hook = p.quote ? `I saw a Google review of your business that says: "${p.quote}"\n\n` : '';
+      const body = `This is an advertisement.\n\nHi ${p.name} team,\n\n${hook}I'm ${s.name} with ${s.business}. TradeAutopilot is a tool built to text back callers you miss, ask what job they need and their ZIP code, and pass you the details.\n\nYou can try the demo here (no signup needed):\n${url}\n\nSelf-serve plans start at $49/mo.\n\n${footer()}`;
       return { subject, body };
     }
 
     function buildFormPitch(p) {
       const url = simUrlInput.value.trim() || 'https://trade-autopilot.onrender.com';
-      return `Hi ${p.name} team — noticed you're busy with ${p.trade} jobs in ${p.city}. If you ever miss calls while on site, we built an automated 3-second missed-call text-back + 5-star Google review router ($49/mo self-serve, zero setup calls). You can test the live interactive demo in 15 seconds here: ${url}`;
+      return `This is an advertisement.\n\nHi ${p.name} team, I'm ${sender().name} with ${sender().business}. TradeAutopilot is a tool built to text back callers you miss while you're on a ${p.trade} job. Plans start at $49/mo. Demo (no signup): ${url}\n\n${footer()}`;
     }
 
     function render() {
@@ -131,7 +162,8 @@
       const tbody = document.getElementById('rows');
       tbody.innerHTML = prospects.map((p, idx) => {
         const { subject, body } = buildEmail(p);
-        const mailto = p.email ? `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : '';
+        const canSend = senderReady() && p.status !== 'opted out';
+        const mailto = canSend && p.email ? `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : '';
         return `
           <tr>
             <td><strong>${p.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${p.quote || ''}</div></td>
@@ -144,11 +176,12 @@
                 <option value="followup" ${p.status==='followup'?'selected':''}>followup</option>
                 <option value="replied" ${p.status==='replied'?'selected':''}>replied</option>
                 <option value="won" ${p.status==='won'?'selected':''}>won</option>
+                <option value="opted out" ${p.status==='opted out'?'selected':''}>opted out</option>
               </select>
             </td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn" onclick="copyEmail(${idx})">Copy Email</button>
-              <button class="btn btn-sec" onclick="copyForm(${idx})">Copy Form Pitch</button>
+              <button class="btn" onclick="copyEmail(${idx})" ${canSend ? '' : 'disabled'}>Copy Email</button>
+              <button class="btn btn-sec" onclick="copyForm(${idx})" ${canSend ? '' : 'disabled'}>Copy Form Pitch</button>
               ${mailto ? `<a class="btn btn-green" href="${mailto}" onclick="markSent(${idx})">Open Email</a>` : ''}
             </td>
           </tr>
@@ -159,12 +192,14 @@
     window.updateStatus = (idx, val) => { prospects[idx].status = val; save(); };
     window.markSent = (idx) => { if (prospects[idx].status === 'new') { prospects[idx].status = 'sent'; save(); } };
     window.copyEmail = (idx) => {
+      if (blocked(prospects[idx])) return;
       const { subject, body } = buildEmail(prospects[idx]);
       navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`);
       window.markSent(idx);
       toast('Email copied & marked sent!');
     };
     window.copyForm = (idx) => {
+      if (blocked(prospects[idx])) return;
       navigator.clipboard.writeText(buildFormPitch(prospects[idx]));
       window.markSent(idx);
       toast('Contact-form pitch copied & marked sent!');
@@ -172,6 +207,14 @@
 
     document.getElementById('addForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const email = document.getElementById('pEmail').value.trim().toLowerCase();
+      const website = document.getElementById('pWebsite').value.trim().toLowerCase();
+      const name = document.getElementById('pName').value.trim().toLowerCase();
+      const optedOut = prospects.some((p) => p.status === 'opted out' && (
+        (email && (p.email || '').toLowerCase() === email) ||
+        (website && (p.website || '').toLowerCase() === website) ||
+        (p.name || '').toLowerCase() === name));
+      if (optedOut) { toast('This business opted out. Not added.'); return; }
       prospects.unshift({
         id: 'p_' + Date.now(),
         name: document.getElementById('pName').value.trim(),

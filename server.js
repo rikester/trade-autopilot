@@ -313,7 +313,7 @@ export function createAppServer(configOverrides = {}) {
         });
       }
 
-      // Google Review Booster: Submit 1-5 star rating
+      // Review link: save optional rating and private note
       if (method === 'POST' && pathname === '/api/reviews/submit') {
         const body = await readJsonBody(req);
         let id = String(body.id || '').trim();
@@ -337,7 +337,7 @@ export function createAppServer(configOverrides = {}) {
         return sendJson(res, 200, {
           ok: true,
           review: updated,
-          redirectUrl: updated.routedTo === 'google' ? updated.googleReviewUrl : null,
+          redirectUrl: updated.googleReviewUrl,
         });
       }
 
