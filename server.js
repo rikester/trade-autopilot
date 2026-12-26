@@ -373,6 +373,31 @@ export function createAppServer(configOverrides = {}) {
 
       // Static & Clean Page Routes
       if (method === 'GET') {
+        if (pathname === '/robots.txt') {
+          res.writeHead(200, {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+          });
+          res.end(
+            [
+              'User-agent: *',
+              'Allow: /',
+              'Sitemap: https://trade-autopilot.onrender.com/sitemap.xml',
+            ].join('\n')
+          );
+          return;
+        }
+        if (pathname === '/sitemap.xml') {
+          const base = 'https://trade-autopilot.onrender.com';
+          const urls = ['/', '/dashboard', '/review']
+            .map((p) => `  <url><loc>${base}${p}</loc><changefreq>weekly</changefreq></url>`)
+            .join('\n');
+          return sendXml(
+            res,
+            200,
+            `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`
+          );
+        }
         if (pathname === '/' || pathname === '/index.html') {
           return sendFile(res, path.join(PUBLIC_DIR, 'index.html'));
         }

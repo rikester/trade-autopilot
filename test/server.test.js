@@ -41,7 +41,7 @@ test('health and static pages return HTTP 200', async () => {
     assert.equal(health.ok, true);
     assert.equal(health.mode.twilioConfigured, false);
 
-    for (const p of ['/', '/dashboard', '/review']) {
+    for (const p of ['/', '/dashboard', '/review', '/robots.txt', '/sitemap.xml']) {
       const pageRes = await fetch(`${ctx.baseUrl}${p}`);
       assert.equal(pageRes.status, 200, `Expected 200 for ${p}`);
     }
