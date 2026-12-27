@@ -103,7 +103,10 @@ function updateRoi() {
   callsVal.textContent = String(calls);
   jobVal.textContent = `$${job.toLocaleString()}`;
   const monthly = Math.round(calls * 4 * job * 0.4);
+  const multiple = Math.max(1, Math.round(monthly / 49));
   roiMonthly.textContent = `$${monthly.toLocaleString()}/mo`;
+  const roiMultEl = document.getElementById('roiMultiple');
+  if (roiMultEl) roiMultEl.textContent = `${multiple}x ROI vs $49/mo`;
 }
 callsSlider.addEventListener('input', updateRoi);
 jobSlider.addEventListener('input', updateRoi);

@@ -26,6 +26,117 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
 };
 
+function buildTradeLandingHtml(trade) {
+  const esc = (s) =>
+    String(s)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  const title = `${trade.name} Missed-Call Text-Back & 5-Star Review Automation | TradeAutopilot`;
+  const monthlyLoss = (5 * 4 * trade.avgJob).toLocaleString('en-US');
+  const roiMultiple = Math.round((5 * 4 * trade.avgJob * 0.4) / 49);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(trade.description)}" />
+  <link rel="canonical" href="https://trade-autopilot.onrender.com${esc(trade.path)}" />
+  <meta property="og:title" content="${esc(title)}" />
+  <meta property="og:description" content="${esc(trade.description)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://trade-autopilot.onrender.com${esc(trade.path)}" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <div class="brand">
+        <a href="/" style="color:inherit;text-decoration:none;">TradeAutopilot</a>
+        <span class="badge">${esc(trade.name)} Automation</span>
+      </div>
+      <div class="nav-links">
+        <a href="/#simulator">Live Demo</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/review">Review Gate</a>
+      </div>
+    </nav>
+    <section class="section">
+      <span class="eyebrow">For ${esc(trade.name)} Crews · 100% Faceless &amp; Automated</span>
+      <h1 style="margin:10px 0 12px;">Never Lose Another $${esc(trade.avgJob.toLocaleString('en-US'))} ${esc(trade.name)} Job to Voicemail.</h1>
+      <p class="lead">${esc(trade.description)}</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;">
+        <a href="/#simulator" class="btn btn-green">Try 15-Second Live SMS Simulator &rarr;</a>
+        <a href="/#pricing" class="btn btn-sec">Plans from $49/mo</a>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Sample 3-Second ${esc(trade.name)} Text-Back</h3>
+          <p style="color:var(--muted);font-size:0.95rem;background:var(--surface-2);padding:14px;border-radius:10px;border:1px solid var(--border);">"${esc(trade.sampleSms)}"</p>
+        </div>
+        <div class="card">
+          <h3>Voicemail Cost for ${esc(trade.name)}</h3>
+          <p style="color:var(--muted);font-size:0.95rem;">At 5 missed calls/week and a <strong>$${esc(trade.avgJob.toLocaleString('en-US'))}</strong> average job, voicemail leaks up to <strong>$${esc(monthlyLoss)}/mo</strong>. Recovering 40% via instant SMS delivers ~<strong>${esc(roiMultiple)}x ROI</strong> on our $49/mo plan.</p>
+        </div>
+      </div>
+    </section>
+    <footer class="footer">
+      <span>TradeAutopilot — ${esc(trade.name)} Missed-Call Recovery</span>
+      <span><a href="/">Home</a> · <a href="/#pricing">Pricing</a> · <a href="/dashboard">Dashboard</a></span>
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
+const TRADE_SEO_PAGES = {
+  '/hvac-missed-call-text-back': {
+    path: '/hvac-missed-call-text-back',
+    name: 'HVAC',
+    avgJob: 650,
+    description: 'Instant 3-second missed-call SMS text-back, emergency triage, and 5-star Google review routing built for HVAC & cooling contractors.',
+    sampleSms: 'Hi! Sorry we missed your call — our HVAC crew is on a service call. What system issue are you having (no cool, no heat, or tune-up) and what is your ZIP code?',
+  },
+  '/plumbing-missed-call-text-back': {
+    path: '/plumbing-missed-call-text-back',
+    name: 'Plumbing',
+    avgJob: 480,
+    description: 'Turn missed emergency leak, drain, and water heater calls into booked SMS jobs in 3 seconds—zero voicemail tag for plumbers.',
+    sampleSms: 'Hi! Sorry we missed your call — our plumbing team is on a job right now. Need urgent leak/drain help or a quote? Reply with the issue & ZIP code and we will text you right back.',
+  },
+  '/roofing-missed-call-text-back': {
+    path: '/roofing-missed-call-text-back',
+    name: 'Roofing',
+    avgJob: 1800,
+    description: 'Capture high-ticket storm repair and roof replacement leads automatically with 3-second SMS text-back while your crew is on a roof.',
+    sampleSms: 'Hi! Sorry we missed your call — we are on a roof inspection right now. Are you looking for a leak repair or full roof quote, and what is your ZIP code?',
+  },
+  '/electrical-missed-call-text-back': {
+    path: '/electrical-missed-call-text-back',
+    name: 'Electrical',
+    avgJob: 520,
+    description: 'Automated missed-call text-back, panel/EV-charger lead qualification, and Google review booster for licensed electrical contractors.',
+    sampleSms: 'Hi! Sorry we missed your call — our electricians are on-site. Reply with what you need (panel, outlet, EV charger, or repair) and your ZIP code for fast scheduling.',
+  },
+  '/handyman-missed-call-text-back': {
+    path: '/handyman-missed-call-text-back',
+    name: 'Handyman',
+    avgJob: 350,
+    description: 'Stop losing $350+ handyman & home-repair jobs to voicemail while your hands are full. Auto text-back qualifies jobs and collects 5-star reviews.',
+    sampleSms: 'Hi! Sorry I missed your call — I am with a client right now. Text me a quick note on the repair you need and your ZIP code and I will get you on the schedule!',
+  },
+};
+
+function sendHtml(res, statusCode, html) {
+  res.writeHead(statusCode, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'public, max-age=300',
+  });
+  res.end(html);
+}
+
 function sendJson(res, statusCode, body) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -389,7 +500,8 @@ export function createAppServer(configOverrides = {}) {
         }
         if (pathname === '/sitemap.xml') {
           const base = 'https://trade-autopilot.onrender.com';
-          const urls = ['/', '/dashboard', '/review']
+          const paths = ['/', '/dashboard', '/review', ...Object.keys(TRADE_SEO_PAGES)];
+          const urls = paths
             .map((p) => `  <url><loc>${base}${p}</loc><changefreq>weekly</changefreq></url>`)
             .join('\n');
           return sendXml(
@@ -397,6 +509,9 @@ export function createAppServer(configOverrides = {}) {
             200,
             `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`
           );
+        }
+        if (TRADE_SEO_PAGES[pathname]) {
+          return sendHtml(res, 200, buildTradeLandingHtml(TRADE_SEO_PAGES[pathname]));
         }
         if (pathname === '/' || pathname === '/index.html') {
           return sendFile(res, path.join(PUBLIC_DIR, 'index.html'));

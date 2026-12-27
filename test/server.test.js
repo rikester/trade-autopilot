@@ -41,10 +41,24 @@ test('health and static pages return HTTP 200', async () => {
     assert.equal(health.ok, true);
     assert.equal(health.mode.twilioConfigured, false);
 
-    for (const p of ['/', '/dashboard', '/review', '/robots.txt', '/sitemap.xml']) {
+    for (const p of [
+      '/',
+      '/dashboard',
+      '/review',
+      '/robots.txt',
+      '/sitemap.xml',
+      '/hvac-missed-call-text-back',
+      '/plumbing-missed-call-text-back',
+      '/roofing-missed-call-text-back',
+      '/electrical-missed-call-text-back',
+      '/handyman-missed-call-text-back',
+    ]) {
       const pageRes = await fetch(`${ctx.baseUrl}${p}`);
       assert.equal(pageRes.status, 200, `Expected 200 for ${p}`);
     }
+    const sitemap = await fetch(`${ctx.baseUrl}/sitemap.xml`).then((r) => r.text());
+    assert.match(sitemap, /hvac-missed-call-text-back/);
+    assert.match(sitemap, /handyman-missed-call-text-back/);
   } finally {
     await ctx.close();
   }
