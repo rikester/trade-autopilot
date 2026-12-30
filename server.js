@@ -127,6 +127,27 @@ const TRADE_SEO_PAGES = {
     description: 'Stop losing $350+ handyman & home-repair jobs to voicemail while your hands are full. Auto text-back qualifies jobs and collects 5-star reviews.',
     sampleSms: 'Hi! Sorry I missed your call — I am with a client right now. Text me a quick note on the repair you need and your ZIP code and I will get you on the schedule!',
   },
+  '/pressure-washing-missed-call-text-back': {
+    path: '/pressure-washing-missed-call-text-back',
+    name: 'Pressure Washing',
+    avgJob: 425,
+    description: 'Instant 3-second missed-call SMS text-back, driveway/house-wash qualification, and 5-star Google review routing for pressure washing crews.',
+    sampleSms: 'Hi! Sorry we missed your call — our crew is on a wash job right now. Reply with what needs cleaning (driveway, siding, roof, deck) and your ZIP code for a fast quote!',
+  },
+  '/lawn-care-missed-call-text-back': {
+    path: '/lawn-care-missed-call-text-back',
+    name: 'Lawn Care & Landscaping',
+    avgJob: 320,
+    description: 'Capture recurring mowing, cleanup, and landscaping leads via automatic 3-second text-back while your crew is running mowers.',
+    sampleSms: 'Hi! Sorry we missed your call — our crew is out on a lawn right now. Reply with the service you need (mowing, cleanup, mulch) and your ZIP code and we will text right back!',
+  },
+  '/junk-removal-missed-call-text-back': {
+    path: '/junk-removal-missed-call-text-back',
+    name: 'Junk Removal & Hauling',
+    avgJob: 390,
+    description: 'Turn missed hauling calls into booked truckloads in 3 seconds with automated SMS item/ZIP qualification and Google review routing.',
+    sampleSms: 'Hi! Sorry we missed your call — our truck crew is on a haul right now. Text us what needs to go and your ZIP code for a quick estimate!',
+  },
 };
 
 function sendHtml(res, statusCode, html) {

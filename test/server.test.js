@@ -52,6 +52,9 @@ test('health and static pages return HTTP 200', async () => {
       '/roofing-missed-call-text-back',
       '/electrical-missed-call-text-back',
       '/handyman-missed-call-text-back',
+      '/pressure-washing-missed-call-text-back',
+      '/lawn-care-missed-call-text-back',
+      '/junk-removal-missed-call-text-back',
     ]) {
       const pageRes = await fetch(`${ctx.baseUrl}${p}`);
       assert.equal(pageRes.status, 200, `Expected 200 for ${p}`);
